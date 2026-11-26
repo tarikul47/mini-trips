@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project conventions
+- Keep signed-in app pages under the `_authenticated` route layout and share mobile navigation through `src/components/app-shell.tsx` so one session gate protects every tab.
+- Read trip data with the browser Supabase client so the existing user session and row-level policies remain the access boundary.
