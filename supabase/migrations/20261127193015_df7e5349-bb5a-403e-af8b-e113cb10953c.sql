@@ -1,0 +1,1 @@
+ALTER POLICY "profiles read" ON public.profiles USING ((id = (SELECT auth.uid())));

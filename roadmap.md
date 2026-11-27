@@ -5,4 +5,4 @@
 - [x] Verify the mobile experience, tests, and latest preview diagnostics.
 - [x] Save the finished changes to the repository.
 - [x] Restore missing access to the existing trips table without changing its structure.
-- [ ] Limit profile reads to each signed-in user's own record and update only the selected finding.
+- [x] Limit profile reads to each signed-in user's own record and update only the selected finding.
