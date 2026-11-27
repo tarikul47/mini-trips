@@ -4,3 +4,4 @@
 - [x] Read upcoming open trips through the existing Supabase session and policies.
 - [x] Verify the mobile experience, tests, and latest preview diagnostics.
 - [x] Save the finished changes to the repository.
+- [ ] Restore missing access to the existing trips table without changing its structure.
