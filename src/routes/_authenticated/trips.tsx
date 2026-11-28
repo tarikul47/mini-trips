@@ -1,12 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, Users } from "lucide-react";
 
-import { AppShell } from "@/components/app-shell";
+import { AppShell, RouteErrorState, RouteLoadingState, RouteNotFoundState } from "@/components/app-shell";
 import { upcomingTripsQuery } from "@/lib/trips-query";
 
 export const Route = createFileRoute("/_authenticated/trips")({
   loader: ({ context }) => context.queryClient.ensureQueryData(upcomingTripsQuery),
+  pendingComponent: () => <RouteLoadingState message="Loading trips…" />,
+  errorComponent: ({ reset }) => (
+    <RouteErrorState message="We couldn't load trips. Please try again." reset={reset} />
+  ),
+  notFoundComponent: () => <RouteNotFoundState title="No trips found" />,
   head: () => ({
     meta: [
       { title: "Upcoming trips | Mini Trips" },
@@ -45,7 +50,12 @@ function TripsPage() {
           <ul className="space-y-3">
             {trips.map((trip) => (
               <li key={trip.id}>
-                <article className="rounded-md border border-border bg-card p-4 shadow-sm">
+                <Link
+                  to="/trips/$tripId"
+                  params={{ tripId: trip.id }}
+                  aria-label={`View trip from ${trip.from_city} to ${trip.to_city}`}
+                  className="block rounded-md border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-medium text-muted-foreground">FROM</p>
@@ -71,7 +81,7 @@ function TripsPage() {
                       {formatPrice(trip.price)}
                     </span>
                   </div>
-                </article>
+                </Link>
               </li>
             ))}
           </ul>

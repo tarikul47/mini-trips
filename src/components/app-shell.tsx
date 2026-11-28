@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { Compass, LogOut, Plus, Ticket, User } from "lucide-react";
+import { Link, useLocation, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Compass, LoaderCircle, LogOut, Plus, Ticket, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { canPublishTrips } from "@/lib/trips-query";
 
 const tabs = [
   { to: "/trips", label: "Trips", Icon: Compass },
@@ -17,8 +18,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { profile } = useRouteContext({ from: "/_authenticated" });
   const [signOutError, setSignOutError] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const visibleTabs = tabs.filter(({ to }) => to !== "/publish" || canPublishTrips(profile.role));
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -70,9 +73,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Main navigation"
         className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 px-2 pt-2 backdrop-blur"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-4 gap-1">
-          {tabs.map(({ to, label, Icon }) => {
-            const isActive = location.pathname === to;
+        <div
+          className={`mx-auto grid max-w-xl gap-1 ${
+            visibleTabs.length === 4 ? "grid-cols-4" : "grid-cols-3"
+          }`}
+        >
+          {visibleTabs.map(({ to, label, Icon }) => {
+            const isActive =
+              location.pathname === to || (to === "/trips" && location.pathname.startsWith("/trips/"));
 
             return (
               <Link
@@ -93,5 +101,49 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </nav>
     </div>
+  );
+}
+
+export function RouteLoadingState({ message }: { message: string }) {
+  return (
+    <AppShell>
+      <div className="flex min-h-36 items-center justify-center gap-3 text-muted-foreground">
+        <LoaderCircle aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
+        <span role="status">{message}</span>
+      </div>
+    </AppShell>
+  );
+}
+
+export function RouteErrorState({ message, reset }: { message: string; reset: () => void }) {
+  const router = useNavigate();
+
+  const retry = async () => {
+    await router({ to: ".", replace: true });
+    reset();
+  };
+
+  return (
+    <AppShell>
+      <section role="alert" className="space-y-4 py-8">
+        <p className="text-sm text-destructive">{message}</p>
+        <Button onClick={() => void retry()} variant="outline">
+          Try again
+        </Button>
+      </section>
+    </AppShell>
+  );
+}
+
+export function RouteNotFoundState({ title }: { title: string }) {
+  return (
+    <AppShell>
+      <div className="py-12 text-center">
+        <h1 className="text-xl font-semibold">{title}</h1>
+        <Link className="mt-4 inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline" to="/trips">
+          Back to trips
+        </Link>
+      </div>
+    </AppShell>
   );
 }
