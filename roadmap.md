@@ -6,6 +6,7 @@
 - [x] Save the finished changes to the repository.
 - [x] Restore missing access to the existing trips table without changing its structure.
 - [x] Limit profile reads to each signed-in user's own record and update only the selected finding.
-- [ ] Add driver-only trip publishing and trip detail bookings.
-- [ ] Add booking cancellation and editable profile details using existing tables.
-- [ ] Verify current access rules, user flows, and preview; commit the finished changes.
+- [x] Add driver-only trip publishing and trip detail bookings.
+- [x] Add booking cancellation and editable profile details using existing tables.
+- [x] Verify access rules, helper tests, signed-out redirects, and preview build; commit changes.
+- [ ] Verify signed-in data flows when a valid app account/session is available.

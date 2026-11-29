@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useRouteContext, useRouter } from "@tanstack/react-router";
 import { Compass, LoaderCircle, LogOut, Plus, Ticket, User } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -116,10 +116,10 @@ export function RouteLoadingState({ message }: { message: string }) {
 }
 
 export function RouteErrorState({ message, reset }: { message: string; reset: () => void }) {
-  const router = useNavigate();
+  const router = useRouter();
 
   const retry = async () => {
-    await router({ to: ".", replace: true });
+    await router.invalidate();
     reset();
   };
 
