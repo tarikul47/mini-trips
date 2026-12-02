@@ -30,12 +30,17 @@ Branch: `mobile`
   - Static test (local server with index.html fallback, like the WebView): logged-out `/`, `/auth`, `/trips`,
     `/trips/<id>`, `/publish`, `/my-bookings`, `/profile` → all redirect to `/auth`; deep reload OK; unknown path → 404 page
   - [ ] Logged-in route check: pending, will test in-app (Android/iOS); browser-pane login test skipped
-- [ ] Capacitor init / add android / sync
+- [x] Capacitor 9.0.0 installed (`@capacitor/core`, `@capacitor/android`, `@capacitor/ios`, dev `@capacitor/cli`)
+- [x] `npx cap init "Mini Trips" com.tarikul.minitrips` → `capacitor.config.ts` (`webDir: dist-mobile/client`, `server.androidScheme: https`)
+- [x] `npx cap add android` → `android/`, `npx cap add ios` → `ios/` (Swift Package Manager, no CocoaPods)
+- [x] `npm run build:mobile` + `npx cap sync` → web files copied to `android/app/src/main/assets/public` and `ios/App/App/public`
+- [ ] Open Android Studio / Xcode and run (next)
 - [ ] Test list in app
 - [ ] Debug APK, release APK/AAB
 
 ## Phase F: iPhone
-- [ ] Capacitor iOS, run on own device
+- [x] iOS platform added (`ios/`), synced
+- [ ] Xcode signing (Personal Team) + run on own device
 
 ## Learned
 - Lovable build is TanStack Start SSR (Cloudflare/nitro). Capacitor needs a static `index.html` folder.
@@ -43,3 +48,6 @@ Branch: `mobile`
 - `spa.maskPath` must be a real route (`/`); a non-existent path makes the shell prerender fail (404).
 - Hydration warning #418 on first load of the static build is harmless: the SPA shell lacks the auth loading screen (`_authenticated` pendingComponent), so React re-renders on the client. App works; not fixed to avoid touching shared app code.
 - Keep `tanstackStart.server` in `vite.config.mobile.ts` in sync if Lovable changes `vite.config.ts`.
+- Capacitor is now version 9 (guide said 8). `npx cap sync` must be run after every `npm run build:mobile`.
+- Copied web files inside `android/` and `ios/` are gitignored; only native project files are committed. `*.jks` / `*.keystore` are gitignored too.
+- `bun.lock` was not updated for the Capacitor packages (installed with npm); `package-lock.json` is kept uncommitted on purpose.
