@@ -29,7 +29,7 @@ Branch: `mobile`
   - Default `npm run build` unchanged and still OK (`.output/`), `npm test` 6/6 pass
   - Static test (local server with index.html fallback, like the WebView): logged-out `/`, `/auth`, `/trips`,
     `/trips/<id>`, `/publish`, `/my-bookings`, `/profile` → all redirect to `/auth`; deep reload OK; unknown path → 404 page
-  - [ ] Logged-in route check on static build: pending (will be covered by the in-app test list)
+  - [ ] Logged-in route check: pending, will test in-app (Android/iOS); browser-pane login test skipped
 - [ ] Capacitor init / add android / sync
 - [ ] Test list in app
 - [ ] Debug APK, release APK/AAB
@@ -41,5 +41,5 @@ Branch: `mobile`
 - Lovable build is TanStack Start SSR (Cloudflare/nitro). Capacitor needs a static `index.html` folder.
 - SPA mode works here because all routes are `ssr: false` and there are no `createServerFn` server functions; Supabase is called from the browser.
 - `spa.maskPath` must be a real route (`/`); a non-existent path makes the shell prerender fail (404).
-- Static build logs React hydration warning #418 on first load: the `_authenticated` pendingComponent is not in the shell, so React re-renders the tree on the client. Harmless (app works); not fixed to avoid touching shared app code.
+- Hydration warning #418 on first load of the static build is harmless: the SPA shell lacks the auth loading screen (`_authenticated` pendingComponent), so React re-renders on the client. App works; not fixed to avoid touching shared app code.
 - Keep `tanstackStart.server` in `vite.config.mobile.ts` in sync if Lovable changes `vite.config.ts`.
